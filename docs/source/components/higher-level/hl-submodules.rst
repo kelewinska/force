@@ -34,6 +34,8 @@ Depending on the parameter file, the program will figure out which submodule to 
 +---------------+-------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 + :ref:`udf`    + 3-4   + ARD             + Custom processing using User-Defined Functions                                                                                              +
 +---------------+-------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------+
++ :ref:`glcm`   + 3-4   + feature         + Gray-Level Co-occurrence measures based on any cubed features                                                                               +
++---------------+-------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 
 
 .. toctree::
@@ -49,4 +51,5 @@ Depending on the parameter file, the program will figure out which submodule to 
    smp/index.rst
    cfi/index.rst
    l2i/index.rst
+   glcm/index.rst
 

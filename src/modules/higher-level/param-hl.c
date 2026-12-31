@@ -786,6 +786,12 @@ int i;
       glcm->oent = true;
     } else if (glcm->metrics[i] == _GLCM_UNI_) {
       glcm->ouni = true;
+    } else if (glcm->metrics[i] == _GLCM_MEA_) {
+      glcm->omea = true;
+    } else if (glcm->metrics[i] == _GLCM_VAR_) {
+      glcm->ovar = true;
+    } else if (glcm->metrics[i] == _GLCM_COR_) {
+      glcm->ocor = true;
     } else {
       printf("warning: unknown glcm.\n");
     }

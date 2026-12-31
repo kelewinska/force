@@ -2531,11 +2531,11 @@ void write_par_hl_glcm(FILE *fp, bool verbose){
     fprintf(fp, "# Which Gray-Level Co-occurrence Matrix (GLCM) Statistics should be computed?\n");
     fprintf(fp, "# There will be one GLCM output file for each metric with as many bands as there\n");
     fprintf(fp, "# are features (in the same order). Available metrics are contrast, dissimilarity, homogenity,\n");
-    fprintf(fp, "# entropy, and uniformity.\n");
+    fprintf(fp, "# entropy, uniformity, GLCM mean, GLCM variance, and GLCM correlation.\n");
     fprintf(fp, "# These statistics are calculated for the complete wall-to-wall scene regardless of thresholds.\n");
-    fprintf(fp, "# Type: Character list. Valid values: {CON,DIS,HOM,ENT,UNI}\n");
+    fprintf(fp, "# Type: Character list. Valid values: {CON,DIS,HOM,ENT,UNI,MEA,VAR,COR}\n");
   }
-  fprintf(fp, "GLCM = CON DIS HOM ENT UNI\n");
+  fprintf(fp, "GLCM = CON DIS HOM ENT UNI MEA VAR COR\n");
 
 
 

@@ -251,7 +251,7 @@ enum { _LSM_MPA_, _LSM_UCI_, _LSM_FDI_, _LSM_EDD_, _LSM_NBR_,
 
 // GLCM statistics
 enum { _GLCM_CON_, _GLCM_DIS_, _GLCM_HOM_, _GLCM_ENT_, _GLCM_UNI_,
-       _GLCM_LENGTH_ };
+       _GLCM_MEA_, _GLCM_VAR_, _GLCM_COR_, _GLCM_LENGTH_ };
 
 // satellite mission
 enum { LANDSAT, SENTINEL2, _UNKNOWN_, _MISSION_LENGTH_ };
