@@ -61,19 +61,19 @@ brick_t *compile_glcm_brick(brick_t *ard, int nb, bool write, char *prodname, pa
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++**/
 brick_t **compile_glcm(ard_t *features, glcm_t *glcm, par_hl_t *phl, cube_t *cube, int *nproduct){
 brick_t **GLCM = NULL;
-int b, o, nprod = 5;
+int b, o, nprod = 8;
 int error = 0;
 int nchar;
 char bname[NPOW_10];
 char domain[NPOW_10];
-enum{ _dis_, _hom_, _con_, _ent_, _uni_ };
-int prodlen[5] ={ phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature };
-char prodname[5][NPOW_10] ={ "DIS", "HOM", "CON", "ENT", "UNI" };
+enum{ _dis_, _hom_, _con_, _ent_, _uni_ , _mea_, _var_, _cor_};
+int prodlen[8] ={ phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature, phl->ftr.nfeature };
+char prodname[8][NPOW_10] ={ "DIS", "HOM", "CON", "ENT", "UNI", "MEA", "VAR", "COR" };
 
-bool enable[5] ={ phl->glcm.odis, phl->glcm.ohom, phl->glcm.ocon, phl->glcm.oent, phl->glcm.ouni };
-bool write[5]  ={ phl->glcm.odis, phl->glcm.ohom, phl->glcm.ocon, phl->glcm.oent, phl->glcm.ouni };
+bool enable[8] ={ phl->glcm.odis, phl->glcm.ohom, phl->glcm.ocon, phl->glcm.oent, phl->glcm.ouni, phl->glcm.omea, phl->glcm.ovar, phl->glcm.ocor };
+bool write[8]  ={ phl->glcm.odis, phl->glcm.ohom, phl->glcm.ocon, phl->glcm.oent, phl->glcm.ouni, phl->glcm.omea, phl->glcm.ovar, phl->glcm.ocor };
 
-short ***ptr[5] ={ &glcm->dis_, &glcm->hom_, &glcm->con_, &glcm->ent_, &glcm->uni_ };
+short ***ptr[8] ={ &glcm->dis_, &glcm->hom_, &glcm->con_, &glcm->ent_, &glcm->uni_, &glcm->mea_, &glcm->var_, &glcm->cor_ };
 
 
   alloc((void**)&GLCM, nprod, sizeof(brick_t*));
@@ -193,7 +193,7 @@ int nprod = 0;
 int f, nx, ny;
 short nodata;
  
-    // printf("GLCM: entered, nf=%d, winsize=%d\n", nf, phl->glcm.winsize); fflush(stdout);
+  // printf("GLCM: entered, nf=%d, winsize=%d\n", nf, phl->glcm.winsize); fflush(stdout);
 
   cite_me(_CITE_GLCM_);
 
@@ -248,6 +248,8 @@ short nodata;
       int *comat = NULL, *touched = NULL;  // per-thread matrix + list of used cells
       double diff, prob;
       double glcm_dis_sum, glcm_hom_sum, glcm_con_sum, glcm_ent, glcm_uni;
+      double glcm_msum, glcm_sqsum, glcm_psum, glcm_mean, glcm_var, glcm_cor;
+      double glcm_isum, glcm_jsum, glcm_i2sum, glcm_j2sum; //new
 
       if (phl->glcm.oent || phl->glcm.ouni){
         alloc((void**)&comat,   GLCM_NLEVELS*GLCM_NLEVELS, sizeof(int));
@@ -267,6 +269,9 @@ short nodata;
         if (phl->glcm.ocon) glcm.con_[f][p] = nodata;
         if (phl->glcm.oent) glcm.ent_[f][p] = nodata;
         if (phl->glcm.ouni) glcm.uni_[f][p] = nodata;
+        if (phl->glcm.omea) glcm.mea_[f][p] = nodata;
+        if (phl->glcm.ovar) glcm.var_[f][p] = nodata;
+        if (phl->glcm.ocor) glcm.cor_[f][p] = nodata;
 
         if (mask_ != NULL && !mask_[p]) continue;
         if (phl->ftr.exclude && !features[f].msk[p]) continue;
@@ -279,6 +284,8 @@ short nodata;
         right  = left + ws - 1;
 
         glcm_dis_sum = glcm_hom_sum = glcm_con_sum = 0.0;
+        glcm_msum = glcm_sqsum = glcm_psum = 0.0;
+        glcm_isum = glcm_jsum = glcm_i2sum = glcm_j2sum = 0; // new
         glcm_count = 0;
 
         for (ni=top; ni<=bottom; ni++){
@@ -316,35 +323,91 @@ short nodata;
             glcm_dis_sum += fabs(diff);
             glcm_con_sum += diff * diff;
             glcm_hom_sum += 1.0 / (1.0 + diff * diff);
+            glcm_msum  += (double)(gi + gj);
+            glcm_sqsum += (double)(gi*gi + gj*gj);
+            glcm_psum  += (double)(gi*gj);
+            glcm_isum += gi;
+            glcm_jsum += gj;
+            glcm_i2sum += gi*gi;
+            glcm_j2sum += gj*gj;
 
-            // symmetric co-occurrence matrix (only touched cells are tracked)
+            // // symmetric co-occurrence matrix (only touched cells are tracked)
+            // if (comat != NULL){
+            //   cell = gi*GLCM_NLEVELS + gj;
+            //   if (comat[cell] == 0) touched[ntouched++] = cell;
+            //   comat[cell]++;
+            //   cell = gj*GLCM_NLEVELS + gi;
+            //   if (comat[cell] == 0) touched[ntouched++] = cell;
+            //   comat[cell]++;
+            // }
+            // co-occurrence matrix, unsymmetrised (only touched cells are tracked)
             if (comat != NULL){
               cell = gi*GLCM_NLEVELS + gj;
               if (comat[cell] == 0) touched[ntouched++] = cell;
               comat[cell]++;
-              cell = gj*GLCM_NLEVELS + gi;
-              if (comat[cell] == 0) touched[ntouched++] = cell;
-              comat[cell]++;
             }
-
             glcm_count++;
           }
         }
         }
 
         if (glcm_count > 0){
-
-          // grey-level units: DIS 0..31, CON 0..961, HOM 0..1
+          //Scaling: (DIS ×100, CON ×10, HOM ×10000, ENT ×1000, UNI ×10000, MEA x100, VAR x100, COR x10000)
           if (phl->glcm.odis) glcm.dis_[f][p] = (short)(glcm_dis_sum / glcm_count * 100.0);
           if (phl->glcm.ocon) glcm.con_[f][p] = (short)(glcm_con_sum / glcm_count * 10.0);
           if (phl->glcm.ohom) glcm.hom_[f][p] = (short)(glcm_hom_sum / glcm_count * 10000.0);
 
+          if (phl->glcm.omea || phl->glcm.ovar || phl->glcm.ocor){
+              double mean_i, mean_j;
+              double var_i, var_j;
+              double cov_ij;
+
+              mean_i = glcm_isum / (double)glcm_count;
+              mean_j = glcm_jsum / (double)glcm_count;
+
+              var_i = glcm_i2sum / (double)glcm_count - mean_i * mean_i;
+              var_j = glcm_j2sum / (double)glcm_count - mean_j * mean_j;
+
+              if (var_i < 0.0) var_i = 0.0;
+              if (var_j < 0.0) var_j = 0.0;
+
+              // Mean grey level
+              if (phl->glcm.omea){
+                  glcm_mean = (mean_i + mean_j) / 2.0;
+                  glcm.mea_[f][p] = (short)(glcm_mean * 100.0);
+              }
+              // Average variance of the two dimensions
+              if (phl->glcm.ovar){
+                  glcm_var = (var_i + var_j) / 2.0;
+                  glcm.var_[f][p] = (short)(glcm_var * 100.0);
+              }
+              // Correlation
+              if (phl->glcm.ocor){
+                  cov_ij = glcm_psum / (double)glcm_count - mean_i * mean_j;
+                  if (var_i > 1e-12 && var_j > 1e-12){
+                      glcm_cor = cov_ij / sqrt(var_i * var_j);
+                      if (glcm_cor >  1.0) glcm_cor =  1.0;
+                      if (glcm_cor < -1.0) glcm_cor = -1.0;
+                      glcm.cor_[f][p] = (short)(glcm_cor * 10000.0);
+                  } else {
+                      glcm.cor_[f][p] = nodata;
+                  }
+              }
+          }
+          
           if (comat != NULL){
             glcm_ent = glcm_uni = 0.0;
 
+            // for (k=0; k<ntouched; k++){
+            //   cell = touched[k];
+            //   prob = (double)comat[cell] / (2.0 * glcm_count);
+            //   glcm_ent -= prob * log(prob);
+            //   glcm_uni += prob * prob;
+            //   comat[cell] = 0;            // reset for the next pixel
+            // }
             for (k=0; k<ntouched; k++){
               cell = touched[k];
-              prob = (double)comat[cell] / (2.0 * glcm_count);
+              prob = (double)comat[cell] / (double)glcm_count;
               glcm_ent -= prob * log(prob);
               glcm_uni += prob * prob;
               comat[cell] = 0;            // reset for the next pixel

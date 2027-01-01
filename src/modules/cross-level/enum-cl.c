@@ -175,7 +175,8 @@ const tagged_enum_t _TAGGED_ENUM_LSM_[_LSM_LENGTH_] = {
 
 const tagged_enum_t _TAGGED_ENUM_GLCM_[_GLCM_LENGTH_] = {
   { _GLCM_CON_, "CON" }, { _GLCM_DIS_, "DIS" }, { _GLCM_HOM_, "HOM" },
-  { _GLCM_ENT_, "ENT" }, { _GLCM_UNI_, "UNI" }};
+  { _GLCM_ENT_, "ENT" }, { _GLCM_UNI_, "UNI" }, { _GLCM_MEA_, "MEA" },
+  { _GLCM_VAR_, "VAR" }, { _GLCM_COR_, "COR" }};
 
 const tagged_enum_t _TAGGED_ENUM_KERNEL_[_KERNEL_LENGTH_] = {
   { _KERNEL_SQUARE_, "SQUARE" }, { _KERNEL_CIRCLE_, "CIRCLE" }};

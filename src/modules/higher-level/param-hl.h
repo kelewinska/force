@@ -363,6 +363,9 @@ typedef struct {
   int ohom; // GLCM homogenity
   int oent; // GLCM entropy
   int ouni; // GLCM uniformity
+  int omea; // GLCM mean
+  int ovar; // GLCM variance
+  int ocor; // GLCM correlation
   char *base;
 } par_glcm_t;
 
