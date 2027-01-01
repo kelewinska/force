@@ -6,8 +6,7 @@ Output Format
 Data organization
 ^^^^^^^^^^^^^^^^^
 
-The data are organized in a gridded data structure, i.e. data cubes.
-The tiles manifest as directories in the file system, and the images are stored within.
+The data follow the native FORCE gridded data structure, i.e. data cubes. The tiles manifest as directories in the file system, and the images are stored within.
 
 .. seealso:: 
 
@@ -29,9 +28,7 @@ Refer to :ref:`hl-format` for details on the file format and metadata.
 Naming convention
 ^^^^^^^^^^^^^^^^^
 
-The basename of the output files can be defined in the parameter-file. The basename will be appended by Module ID, product ID, and the file extension.
-Output files are named ``BASE_HL_GLCM_PRODUCT.EXT``, e.g.
-``myresult_HL_GLCM_COR.tif``.
+The basename of the output files can be defined in the parameter-file. The basename will be appended by Module ID, product ID, and the file extension. Output files are named ``BASE_HL_GLCM_PRODUCT.EXT``, e.g. ``NIR_1982-2000_HL_GLCM_COR.tif``.
 
 * ``BASE``: basename given with ``GLCM_BASE``
 * ``HL``: higher-level processing
@@ -42,11 +39,7 @@ Output files are named ``BASE_HL_GLCM_PRODUCT.EXT``, e.g.
 Product type
 ^^^^^^^^^^^^
 
-One file is written per metric. Each input feature is stored as one band of the
-file, named after the input file and band. All products are 16-bit signed
-integers. Floating point values are multiplied by a scaling factor, so that
-they can be stored as integers. Divide by the factor to obtain the grey-level
-units. The nodata value is -9999.
+For each metric one file is outputted. If more than one input band is passed with ``INPUT_FEATURE`` the results are appended with band names reflecting the input file and band. All results are stored as 16-bit signed integers. To allow for a straightforward conversion, the following scaling factors are used, which further determine the valid range of results for each metrics. 
 
 ======== ======================== ============== ==========================
 Product  Metric                   Scaling factor Range of stored values
@@ -61,11 +54,6 @@ VAR      Variance                 100            0 - 24025
 COR      Correlation              10000          -10000 - 10000
 ======== ======================== ============== ==========================
 
-The metrics are given in grey levels (0 - 31). Mean and variance can be
-converted to units of the input by using the quantization range:
+Since the metrics are given in grey levels (0 - 31), GLCM mean and variance can be converted back to units of the input with:
 ``min + (MEA/100 + 0.5) * (max - min) / 32``.
 
-* Texture Metrics
-
-  There will be one TXT output file for each metric with as many bands as there are features (in the same order).
-  Currently available metrics are dilation, erosion, opening, closing, gradient, blackhat and tophat.
